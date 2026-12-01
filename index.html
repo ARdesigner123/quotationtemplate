@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>MQuest Quotation</title>
+  <meta name="theme-color" content="#0b7d82" />
+  <link rel="icon" href="assets/logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-title">
+        <strong>Quotation</strong>
+        <span class="filename" id="filenamePreview" title="Download file name"></span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-ghost" id="btnNew">New</button>
+        <button type="button" class="btn btn-ghost" id="btnShare" hidden>Share</button>
+        <button type="button" class="btn btn-primary" id="btnDownload">Download PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="page" id="quotation">
+      <div class="page-body" id="pageBody">
+        <div class="page-top">
+          <img class="logo" src="assets/logo.png" alt="MQuest — Innovate Enable Empower" />
+          <div class="page-no">Page&nbsp;&nbsp;1/1</div>
+        </div>
+
+        <section class="header-box">
+          <div class="hb-title">QUOTATION</div>
+
+          <div class="hb-address">
+            <div class="label-strong">ADDRESS</div>
+            <input class="f f-bold" data-field="company" placeholder="Company name, e.g. Associated Enterprises (S) Pte Ltd" autocomplete="off" />
+            <textarea class="f autogrow" data-field="address" rows="2" placeholder="Address lines&#10;e.g. Blk 28, #01-171-177 Sin Ming Drive&#10;Singapore 575702"></textarea>
+          </div>
+
+          <div class="hb-attn">
+            <span class="lbl">Attention:</span>
+            <input class="f" data-field="attention" placeholder="e.g. Ms. Michelle Wee" autocomplete="off" />
+          </div>
+
+          <div class="hb-quoteno">
+            <span class="lbl">Quote No:</span>
+            <input class="f" data-field="quoteNo" placeholder="QNO26112026-B0001" autocomplete="off" />
+          </div>
+          <div class="hb-date">
+            <span class="lbl">Quote Date:</span>
+            <input class="f" type="date" data-field="quoteDate" data-format="date" />
+          </div>
+          <div class="hb-tel">
+            <span class="lbl">Tel:</span>
+            <input class="f" data-field="tel" inputmode="tel" placeholder="(65) 6455 0555" autocomplete="off" />
+          </div>
+          <div class="hb-fax">
+            <span class="lbl">Fax:</span>
+            <input class="f" data-field="fax" inputmode="tel" placeholder="(65) 6455 0555" autocomplete="off" />
+          </div>
+        </section>
+
+        <section class="re">
+          <div class="re-line">
+            <span>Re: Quotation for</span>
+            <input class="f f-re" data-field="re" placeholder="4 FXPS" autocomplete="off" />
+          </div>
+          <p>We are pleased to submit the following quotation for your kind consideration:</p>
+        </section>
+
+        <table class="items">
+          <thead>
+            <tr>
+              <th class="c-sn">S/N</th>
+              <th class="c-desc">Description</th>
+              <th class="c-qty" colspan="2">Qty</th>
+              <th class="c-price">Unit Price (S$)</th>
+              <th class="c-amt">Amount (S$)</th>
+              <th class="c-act no-export" aria-label="Add row"></th>
+              <th class="c-act no-export" aria-label="Delete row"></th>
+            </tr>
+          </thead>
+          <tbody id="itemRows"></tbody>
+        </table>
+
+        <section class="totals-wrap" data-break>
+          <table class="totals">
+            <tbody>
+              <tr><td>Sub-total</td><td id="subTotal">$0</td></tr>
+              <tr><td>GST</td><td id="gst">$0.00</td></tr>
+              <tr id="discountRow" hidden><td>Discount</td><td id="discountOut">-$0.00</td></tr>
+              <tr class="grand"><td>GRAND TOTAL</td><td id="grandTotal">$0.00</td></tr>
+            </tbody>
+          </table>
+
+          <div class="discount-ctrl no-export">
+            <label for="discountAmt">Discount:</label>
+            <div class="money-input">
+              <span>$</span>
+              <input id="discountAmt" class="f" data-field="discount" inputmode="decimal" placeholder="0.00" autocomplete="off" />
+            </div>
+            <label class="check">
+              <input type="checkbox" id="discountOn" data-field="discountOn" />
+              <span>Apply</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="remarks" data-break>
+          <div class="label-strong">Remarks :</div>
+          <div class="rm-grid">
+            <span>Price :</span>
+            <textarea class="f boxed i autogrow" data-field="rmPrice" rows="1"></textarea>
+            <span>Payment :</span>
+            <textarea class="f boxed i autogrow" data-field="rmPayment" rows="1"></textarea>
+            <span>Warranty :</span>
+            <textarea class="f boxed i autogrow" data-field="rmWarranty" rows="1"></textarea>
+            <span>Validity :</span>
+            <textarea class="f boxed i autogrow" data-field="rmValidity" rows="1"></textarea>
+            <span>Delivery leadtime :</span>
+            <textarea class="f boxed i b autogrow" data-field="rmLeadtime" rows="1"></textarea>
+          </div>
+        </section>
+
+        <section class="signatures" data-break>
+          <div class="sig sig-left">
+            <div class="sig-head">
+              <div>Authorized Signatory</div>
+              <div class="b">For MQuest Pte Ltd</div>
+            </div>
+            <div class="sig-space">
+              <img src="assets/signature-stamp.png" alt="Authorized signature and company stamp" />
+            </div>
+            <div class="sig-line"></div>
+            <div class="b">Authorized Signatory &amp; Company Stamp</div>
+          </div>
+          <div class="sig sig-right">
+            <div class="sig-head center">
+              <div class="b">Customer Confirmation</div>
+              <div>We accept the above quotation and hereby confirm to order the above items</div>
+            </div>
+            <div class="sig-space"></div>
+            <div class="sig-line"></div>
+            <div class="b">Customer's Signature and Co Stamp</div>
+            <div class="sig-date">
+              <span class="b">Date :</span>
+              <input class="f" type="date" data-field="custDate" data-format="date" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="page-footer" id="pageFooter">
+        <div class="footer-bar"></div>
+        <div>MQUEST PTE. LTD. 57 Genting Lane, #04-00 Gani Building Singapore 349564</div>
+        <div>Tel: (65) 6377 2377&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GST: 200614395R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;www.mquestsys.com</div>
+      </footer>
+    </div>
+  </main>
+
+  <template id="rowTemplate">
+    <tr class="item" data-break>
+      <td class="c-sn" data-label="S/N"><span class="sn">1</span></td>
+      <td class="c-desc" data-label="Description">
+        <textarea class="f autogrow" data-col="desc" rows="1" placeholder="e.g. FXPS-Fire Extinguisher Pressure Sensor"></textarea>
+      </td>
+      <td class="c-unit" data-label="Unit">
+        <input class="f center" data-col="unit" value="Unit" autocomplete="off" />
+      </td>
+      <td class="c-qtyn" data-label="Qty">
+        <input class="f center" data-col="qty" inputmode="decimal" placeholder="0" autocomplete="off" />
+      </td>
+      <td class="c-price" data-label="Price (S$)">
+        <input class="f center" data-col="price" inputmode="decimal" placeholder="0.00" autocomplete="off" />
+      </td>
+      <td class="c-amt" data-label="Amount (S$)"><span class="amt">$0</span></td>
+      <td class="c-act no-export"><button type="button" class="row-btn add" aria-label="Add a row below">+</button></td>
+      <td class="c-act no-export"><button type="button" class="row-btn del" aria-label="Delete this row">&minus;</button></td>
+    </tr>
+  </template>
+
+  <div class="busy" id="busy" hidden><div class="busy-card">Generating PDF…</div></div>
+
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
