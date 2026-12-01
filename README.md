@@ -7,7 +7,8 @@ A mobile-friendly web page for filling in an MQuest quotation and downloading it
 - Editable "Re: Quotation for ___"
 - Line items with S/N, description, unit + qty, unit price, amount
   - `+` adds a row below, `−` deletes a row (row 1 can't be deleted); S/N renumbers automatically
-- Sub-total, GST 9%, Grand Total; optional discount (enter amount, tick **Apply**)
+- Sub-total, GST (rate editable, default 9%), Grand Total
+- Price adjustment lines: choose **+** (added, e.g. service charge) or **−** (deducted, e.g. discount voucher), type your own label and amount, tick **Apply** to include it. Round **+** adds another line; **−** deletes it (from the 2nd line on)
 - Editable remarks (price, payment, warranty, validity, delivery leadtime)
 - Authorized signature + company stamp; customer signature left blank, date editable
 - Draft is auto-saved in the browser; **New** starts a fresh quotation

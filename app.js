@@ -1,8 +1,7 @@
 (function () {
   'use strict';
 
-  var GST_RATE = 0.09;
-  var STORAGE_KEY = 'mq-quotation-draft-v1';
+    var STORAGE_KEY = 'mq-quotation-draft-v1';
 
   var DEFAULTS = {
     company: '',
@@ -13,8 +12,7 @@
     tel: '',
     fax: '',
     re: '',
-    discount: '',
-    discountOn: false,
+    gstRate: '9',
     rmPrice: 'All prices are in SGD unless stated otherwise.',
     rmPayment: '50% upon confirmation, 50% upon delivery',
     rmWarranty: '1 years',
@@ -29,6 +27,9 @@
   var page = $('#quotation');
   var rowsEl = $('#itemRows');
   var rowTpl = $('#rowTemplate');
+  var adjRowsEl = $('#adjRows');
+  var adjTpl = $('#adjTemplate');
+  var adjOutEl = $('#adjOut');
 
   /* ---------------- helpers ---------------- */
 
@@ -120,6 +121,56 @@
     save();
   });
 
+  /* ---------------- price adjustments (+ charges / - deductions) ---------------- */
+
+  function setSign(row, sign) {
+    row.dataset.sign = sign;
+    $('[data-adj="label"]', row).placeholder = sign === '-'
+      ? 'Deduction, e.g. Discount voucher'
+      : 'Addition, e.g. Service charge';
+    $('.sign-btn.plus', row).setAttribute('aria-pressed', sign === '+');
+    $('.sign-btn.minus', row).setAttribute('aria-pressed', sign === '-');
+  }
+
+  function createAdj(data) {
+    var row = adjTpl.content.firstElementChild.cloneNode(true);
+    data = data || {};
+    setSign(row, data.sign === '+' ? '+' : '-');
+    $('[data-adj="label"]', row).value = data.label || '';
+    $('[data-adj="amount"]', row).value = data.amount || '';
+    $('[data-adj="on"]', row).checked = !!data.on;
+    return row;
+  }
+
+  function readAdjustments() {
+    return $$('.adj-row', adjRowsEl).map(function (row) {
+      return {
+        sign: row.dataset.sign,
+        label: $('[data-adj="label"]', row).value,
+        amount: $('[data-adj="amount"]', row).value,
+        on: $('[data-adj="on"]', row).checked
+      };
+    });
+  }
+
+  adjRowsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var row = btn.closest('.adj-row');
+    if (btn.dataset.sign) {
+      setSign(row, btn.dataset.sign);
+    } else if (btn.classList.contains('adj-add')) {
+      var next = createAdj();
+      row.after(next);
+      $('[data-adj="label"]', next).focus();
+    } else if (btn.classList.contains('adj-del')) {
+      if (row === adjRowsEl.firstElementChild) return;
+      row.remove();
+    }
+    recalc();
+    save();
+  });
+
   /* ---------------- totals ---------------- */
 
   function recalc() {
@@ -132,16 +183,27 @@
       $('.amt', tr).textContent = money(amt);
     });
     sub = round2(sub);
-    var gst = round2(sub * GST_RATE);
+    var rate = num(field('gstRate').value);
+    var gst = round2(sub * rate / 100);
     var total = round2(sub + gst);
 
-    var discOn = $('#discountOn').checked;
-    var disc = round2(num($('#discountAmt').value));
-    $('#discountRow').hidden = !discOn;
-    if (discOn) {
-      $('#discountOut').textContent = '-' + money(disc, true);
-      total = round2(total - disc);
-    }
+    // extra charges (+) / deductions (-) that are ticked "Apply"
+    adjOutEl.innerHTML = '';
+    readAdjustments().forEach(function (adj) {
+      if (!adj.on) return;
+      var amt = round2(num(adj.amount));
+      var signed = adj.sign === '-' ? -amt : amt;
+      total = round2(total + signed);
+      var tr = document.createElement('tr');
+      tr.className = 'adj';
+      var l = document.createElement('td');
+      l.textContent = adj.label.trim() || (adj.sign === '-' ? 'Less' : 'Add');
+      var v = document.createElement('td');
+      v.textContent = (adj.sign === '-' ? '-' : '+') + money(amt, true);
+      tr.appendChild(l);
+      tr.appendChild(v);
+      adjOutEl.appendChild(tr);
+    });
 
     $('#subTotal').textContent = money(sub);
     $('#gst').textContent = money(gst, true);
@@ -179,6 +241,7 @@
       data[el.dataset.field] = el.type === 'checkbox' ? el.checked : el.value;
     });
     data.rows = readRows();
+    data.adjustments = readAdjustments();
     return data;
   }
 
@@ -193,6 +256,14 @@
     var rows = data.rows && data.rows.length ? data.rows : [{}];
     rows.forEach(function (r) { rowsEl.appendChild(createRow(r)); });
     renumber();
+
+    var adjs = data.adjustments;
+    if (!adjs && data.discount) { // drafts saved before adjustments existed
+      adjs = [{ sign: '-', label: 'Discount', amount: data.discount, on: data.discountOn }];
+    }
+    adjRowsEl.innerHTML = '';
+    (adjs && adjs.length ? adjs : [{}]).forEach(function (d) { adjRowsEl.appendChild(createAdj(d)); });
+
     recalc();
     updateFilename();
     requestAnimationFrame(function () { $$('textarea.autogrow', page).forEach(autogrow); });
@@ -204,6 +275,7 @@
     d.quoteDate = todayISO();
     d.quoteNo = defaultQuoteNo(d.quoteDate);
     d.rows = [{}];
+    d.adjustments = [{}];
     return d;
   }
 

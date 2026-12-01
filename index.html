@@ -90,23 +90,18 @@
           <table class="totals">
             <tbody>
               <tr><td>Sub-total</td><td id="subTotal">$0</td></tr>
-              <tr><td>GST</td><td id="gst">$0.00</td></tr>
-              <tr id="discountRow" hidden><td>Discount</td><td id="discountOut">-$0.00</td></tr>
+              <tr class="gst-row">
+                <td>GST <span class="gst-rate"><input class="f center" data-field="gstRate" inputmode="decimal" aria-label="GST rate in percent" autocomplete="off" />%</span></td>
+                <td id="gst">$0.00</td>
+              </tr>
+            </tbody>
+            <tbody id="adjOut"></tbody>
+            <tbody>
               <tr class="grand"><td>GRAND TOTAL</td><td id="grandTotal">$0.00</td></tr>
             </tbody>
           </table>
 
-          <div class="discount-ctrl no-export">
-            <label for="discountAmt">Discount:</label>
-            <div class="money-input">
-              <span>$</span>
-              <input id="discountAmt" class="f" data-field="discount" inputmode="decimal" placeholder="0.00" autocomplete="off" />
-            </div>
-            <label class="check">
-              <input type="checkbox" id="discountOn" data-field="discountOn" />
-              <span>Apply</span>
-            </label>
-          </div>
+          <div class="adj-ctrl no-export" id="adjRows"></div>
         </section>
 
         <section class="remarks" data-break>
@@ -180,6 +175,26 @@
       <td class="c-act no-export"><button type="button" class="row-btn add" aria-label="Add a row below">+</button></td>
       <td class="c-act no-export"><button type="button" class="row-btn del" aria-label="Delete this row">&minus;</button></td>
     </tr>
+  </template>
+
+  <template id="adjTemplate">
+    <div class="adj-row">
+      <div class="sign" role="group" aria-label="Add to or deduct from the price">
+        <button type="button" class="sign-btn plus" data-sign="+" aria-label="Add to price (e.g. tax, charge)">+</button>
+        <button type="button" class="sign-btn minus" data-sign="-" aria-label="Deduct from price (e.g. discount, voucher)">&minus;</button>
+      </div>
+      <input class="f adj-label" data-adj="label" autocomplete="off" aria-label="Label" />
+      <div class="money-input">
+        <span>$</span>
+        <input class="f" data-adj="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="Amount" />
+      </div>
+      <label class="check">
+        <input type="checkbox" data-adj="on" />
+        <span>Apply</span>
+      </label>
+      <button type="button" class="row-btn adj-add" aria-label="Add another line">+</button>
+      <button type="button" class="row-btn adj-del" aria-label="Delete this line">&minus;</button>
+    </div>
   </template>
 
   <div class="busy" id="busy" hidden><div class="busy-card">Generating PDF…</div></div>

@@ -202,21 +202,38 @@ input[type="date"].f { min-height: 24px; }
 .totals td { padding: 7px 4px; text-align: center; width: 50%; }
 .totals tr:nth-child(2) td { border-bottom: 1px solid var(--line); }
 .totals tr.grand td { font-weight: bold; border-bottom: 1px solid var(--line); }
-.totals tr#discountRow td { border-bottom: 1px solid var(--line); }
+.totals tr.adj td { border-bottom: 1px solid var(--line); }
+.gst-rate { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; white-space: nowrap; }
+.gst-rate .f { width: 46px; padding: 2px 3px; }
+.page.export .gst-rate { margin-left: 2px; }
 
-.discount-ctrl {
+.adj-ctrl {
   margin-top: 12px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
   padding: 8px 10px;
   background: #f4f8f9;
   border: 1px solid #dbe4e6;
   border-radius: 8px;
+  width: 100%;
+  max-width: 560px;
 }
-.discount-ctrl > label { font-weight: bold; }
+.adj-row { display: flex; align-items: center; gap: 8px; }
+.adj-label { flex: 1 1 140px; }
 .money-input { display: flex; align-items: center; gap: 3px; }
-.money-input .f { width: 110px; text-align: right; }
+.money-input .f { width: 96px; text-align: right; }
+.sign { display: inline-flex; border: 1px solid #b8c4c8; border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.sign-btn {
+  width: 30px; height: 30px; border: 0; background: #fff; font-size: 17px; line-height: 1;
+  cursor: pointer; color: #567; padding: 0;
+}
+.sign-btn + .sign-btn { border-left: 1px solid #b8c4c8; }
+.adj-row[data-sign="+"] .sign-btn.plus { background: #2a9d7f; color: #fff; }
+.adj-row[data-sign="-"] .sign-btn.minus { background: #d44; color: #fff; }
+.adj-row .row-btn { flex-shrink: 0; }
+.adj-row:first-child .adj-del { visibility: hidden; }
+.page.export .gst-rate .fv { display: inline; }
 .check { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
 .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--teal); }
 
@@ -358,8 +375,23 @@ input[type="date"].f { min-height: 24px; }
 
   .page:not(.export) .totals { width: 100%; max-width: 320px; }
   .page:not(.export) .totals td { font-size: 13px; }
-  .page:not(.export) .discount-ctrl { width: 100%; max-width: 320px; justify-content: space-between; flex-wrap: wrap; }
-  .page:not(.export) .money-input { flex: 1; }
+  .page:not(.export) .adj-ctrl { max-width: none; }
+  .page:not(.export) .adj-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    grid-template-areas: "sign label label label" "money check add del";
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #dbe4e6;
+  }
+  .page:not(.export) .adj-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .page:not(.export) .adj-row .sign { grid-area: sign; }
+  .page:not(.export) .adj-row .adj-label { grid-area: label; }
+  .page:not(.export) .adj-row .money-input { grid-area: money; }
+  .page:not(.export) .adj-row .check { grid-area: check; }
+  .page:not(.export) .adj-row .adj-add { grid-area: add; }
+  .page:not(.export) .adj-row .adj-del { grid-area: del; }
+  .page:not(.export) .sign-btn { width: 40px; height: 40px; font-size: 22px; }
   .page:not(.export) .money-input .f { width: 100%; }
   .page:not(.export) .check input { width: 24px; height: 24px; }
 
@@ -373,3 +405,14 @@ input[type="date"].f { min-height: 24px; }
   .toolbar-inner { padding: 8px 10px; }
   .btn { padding: 8px 11px; font-size: 13px; }
 }
+
+/* ---------- PDF spacing (keeps a typical quote on one A4 page) ---------- */
+.page.export .page-body { padding-top: 30px; }
+.page.export .page-top { margin-bottom: 24px; }
+.page.export .re { margin: 18px 0 14px; }
+.page.export .totals td { padding: 5px 4px; }
+.page.export .remarks { margin-top: 20px; }
+.page.export .signatures { margin-top: 26px; }
+.page.export .sig-space { height: 88px; }
+.page.export .gst-rate { gap: 0; }
+.adj-row .sign { justify-self: start; }
